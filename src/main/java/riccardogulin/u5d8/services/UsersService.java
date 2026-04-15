@@ -4,8 +4,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import riccardogulin.u5d8.entities.User;
 import riccardogulin.u5d8.exceptions.BadRequestException;
+import riccardogulin.u5d8.exceptions.NotFoundException;
 import riccardogulin.u5d8.payloads.UserPayload;
 import riccardogulin.u5d8.repositories.UsersRepository;
+
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @Slf4j
@@ -31,6 +35,46 @@ public class UsersService {
 
 		// 4. Ritorno l'utente salvato
 		return savedUser;
+	}
 
+	public List<User> findAll() {
+		return this.usersRepository.findAll();
+	}
+
+	public User findById(UUID userId) {
+		return this.usersRepository.findById(userId).orElseThrow(() -> new NotFoundException(userId));
+	}
+
+	public User findByIdAndUpdate(UUID userId, UserPayload body) {
+		// 1. Cerchiamo l'utente tramite userId
+		User found = this.findById(userId);
+
+		// 2. Controllo che email non sia già in uso (lo faccio solo se sta effettivamente cambiando email)
+		if (!found.getEmail().equals(body.getEmail())) {
+			if (this.usersRepository.existsByEmail(body.getEmail()))
+				throw new BadRequestException("L'indirizzo email " + body.getEmail() + " è già in uso!");
+		}
+
+		// 3. Modifico l'utente trovato
+		found.setName(body.getName());
+		found.setSurname(body.getSurname());
+		found.setEmail(body.getEmail());
+		found.setPassword(body.getPassword());
+		found.setDateOfBirth(body.getDateOfBirth());
+		found.setAvatarURL("https://ui-avatars.com/api?name=" + body.getName() + "+" + body.getSurname());
+
+		// 4. Salvo
+		User updateUser = this.usersRepository.save(found);
+
+		// 5. Log
+		log.info("L'utente " + updateUser.getUserId() + " è stato modificato correttamente");
+
+		// 6. Ritorno l'utente modificato
+		return updateUser;
+	}
+
+	public void findByIdAndDelete(UUID userId) {
+		User found = this.findById(userId);
+		this.usersRepository.delete(found);
 	}
 }
