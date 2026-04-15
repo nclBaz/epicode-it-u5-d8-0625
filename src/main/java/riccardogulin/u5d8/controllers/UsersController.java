@@ -1,12 +1,12 @@
 package riccardogulin.u5d8.controllers;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import riccardogulin.u5d8.entities.User;
 import riccardogulin.u5d8.payloads.UserPayload;
 import riccardogulin.u5d8.services.UsersService;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -28,8 +28,10 @@ public class UsersController {
 
 	// 2. GET http://localhost:3001/users
 	@GetMapping
-	public List<User> getUsers() {
-		return this.usersService.findAll();
+	public Page<User> getUsers(@RequestParam(defaultValue = "0") int page,
+	                           @RequestParam(defaultValue = "10") int size,
+	                           @RequestParam(defaultValue = "surname") String sortBy) {
+		return this.usersService.findAll(page, size, sortBy);
 	}
 
 	// 3. GET http://localhost:3001/users/{userId}
