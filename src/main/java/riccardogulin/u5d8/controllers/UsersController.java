@@ -23,6 +23,7 @@ public class UsersController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED) // 201
 	public User saveUser(@RequestBody UserPayload body) {
+
 		return this.usersService.save(body);
 	}
 
@@ -31,6 +32,7 @@ public class UsersController {
 	public Page<User> getUsers(@RequestParam(defaultValue = "0") int page,
 	                           @RequestParam(defaultValue = "10") int size,
 	                           @RequestParam(defaultValue = "surname") String sortBy) {
+
 		return this.usersService.findAll(page, size, sortBy);
 	}
 
